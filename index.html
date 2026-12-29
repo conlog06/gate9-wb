@@ -23,7 +23,7 @@ canvas{display:block;outline:none;touch-action:none}
 {
 const info=document.getElementById('info'),lade=document.getElementById('lade'),balken=document.querySelector('#balken i');
 const TEILE={"index.wasm":"motor.bin","index.pck":"spiel.bin"};            // Dateiname -> [Teile, entpackte Größe]
-const echt=window.fetch.bind(window);let geladen=0;const gesamt=12286752;
+const echt=window.fetch.bind(window);let geladen=0;const gesamt=12338740;
 // Spieldaten liegen gzip-gepackt neben der Seite und werden hier im Browser entpackt.
 window.fetch=(ziel,opt)=>{
   const url=String(ziel.url||ziel),name=url.split('?')[0].split('/').pop(),t=TEILE[name];
@@ -35,7 +35,7 @@ window.fetch=(ziel,opt)=>{
     return new Response(a.body.pipeThrough(z).pipeThrough(new DecompressionStream('gzip')),{headers:{'Content-Type':typ}});
   });
 };
-const cfg={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":2969576,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const cfg={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":3019936,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const fehler=e=>{info.textContent='Das Spiel konnte nicht starten: '+(e&&e.message||e)};
 new Engine(cfg).startGame({}).then(()=>{lade.remove();document.getElementById('canvas').focus()},fehler);
 }
