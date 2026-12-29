@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Grenzschicht: Gate 9</title>
+<meta name="description" content="Grenzschicht: Gate 9 – Lebenssimulation und Dokumentenprüfung im Pixel-Stil, gebaut mit Godot.">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<style>
+html,body{margin:0;height:100%;background:#171225;color:#fff1d6;overflow:hidden;touch-action:none;font:18px/1.4 ui-monospace,Menlo,Consolas,monospace}
+canvas{display:block;outline:none;touch-action:none}
+#lade{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:24px;background:#171225}
+#lade b{font-size:52px;line-height:1.05;color:#ffe2a8}
+#balken{width:min(300px,70vw);height:18px;border:4px solid #c07a3f;background:#3a2119}
+#balken i{display:block;height:100%;width:0;background:#4f9a5e}
+#lade p{margin:0;max-width:34ch}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0">Dein Browser kann das Spiel nicht anzeigen.</canvas>
+<div id="lade"><b>Grenzschicht</b><div id="balken"><i></i></div><p id="info">Lädt ...</p><p>Am Handy: Gerät quer halten.</p></div>
+<script src="index.js"></script>
+<script>
+{
+const info=document.getElementById('info'),lade=document.getElementById('lade'),balken=document.querySelector('#balken i');
+const TEILE={"index.wasm":"motor.bin","index.pck":"spiel.bin"};            // Dateiname -> [Teile, entpackte Größe]
+const echt=window.fetch.bind(window);let geladen=0;const gesamt=11493938;
+// Spieldaten liegen gzip-gepackt neben der Seite und werden hier im Browser entpackt.
+window.fetch=(ziel,opt)=>{
+  const url=String(ziel.url||ziel),name=url.split('?')[0].split('/').pop(),t=TEILE[name];
+  if(!t)return echt(ziel,opt);
+  return echt(t).then(a=>{
+    if(!a.ok)throw new Error('Datei fehlt: '+t+' ('+a.status+')');
+    const z=new TransformStream({transform(c,k){geladen+=c.length;balken.style.width=Math.min(100,geladen/gesamt*100)+'%';k.enqueue(c)}});
+    const typ=name.endsWith('.wasm')?'application/wasm':'application/octet-stream';
+    return new Response(a.body.pipeThrough(z).pipeThrough(new DecompressionStream('gzip')),{headers:{'Content-Type':typ}});
+  });
+};
+const cfg={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":2170796,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const fehler=e=>{info.textContent='Das Spiel konnte nicht starten: '+(e&&e.message||e)};
+new Engine(cfg).startGame({}).then(()=>{lade.remove();document.getElementById('canvas').focus()},fehler);
+}
+</script>
+</body>
+</html>
+
